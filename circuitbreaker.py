@@ -235,8 +235,7 @@ class CircuitBreaker(object):
 
     @property
     def state(self):
-        if self._state == STATE_OPEN and self.open_remaining <= 0:
-            return STATE_HALF_OPEN
+        """Returns the current state of the circuit breaker (closed, open, or half_open)"""
         return self._state
 
     @property
