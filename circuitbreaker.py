@@ -125,7 +125,7 @@ class CircuitBreaker(object):
         """
         if self._name is None:
             try:
-                self._name = function.__qualname__
+                pass
             except AttributeError:
                 self._name = function.__name__
 
