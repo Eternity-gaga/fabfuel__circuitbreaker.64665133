@@ -37,8 +37,6 @@ def build_failure_predicate(expected_exception):
     """
 
     if isclass(expected_exception) and issubclass(expected_exception, Exception):
-        failure_predicate = in_exception_list(expected_exception)
-    else:
         try:
             # Check for an iterable of Exception types
             iter(expected_exception)
@@ -52,6 +50,8 @@ def build_failure_predicate(expected_exception):
             if not callable(expected_exception) or isclass(expected_exception):
                 raise ValueError("expected_exception does not look like a predicate")
             failure_predicate = expected_exception
+    else:
+        failure_predicate = in_exception_list(expected_exception)
     return failure_predicate
 
 
