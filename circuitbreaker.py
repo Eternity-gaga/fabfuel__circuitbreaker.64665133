@@ -61,13 +61,8 @@ class CircuitBreaker(object):
     EXPECTED_EXCEPTION = Exception
     FALLBACK_FUNCTION = None
 
-    def __init__(self,
-                 failure_threshold=None,
-                 recovery_timeout=None,
-                 expected_exception=None,
-                 name=None,
-                 fallback_function=None
-                 ):
+    def __init__(self, failure_threshold=None, recovery_timeout=None,
+        expected_exception=None, name=None, fallback_function=None):
         """
         Construct a circuit breaker.
 
@@ -80,29 +75,17 @@ class CircuitBreaker(object):
            :return: Circuitbreaker instance
            :rtype: Circuitbreaker
         """
-        self._last_failure = None
-        self._failure_count = 0
-        self._failure_threshold = failure_threshold or self.FAILURE_THRESHOLD
-        self._recovery_timeout = recovery_timeout or self.RECOVERY_TIMEOUT
-
-        # Build the failure predicate. In order of precedence, prefer the
-        # * the constructor argument
-        # * the subclass attribute EXPECTED_EXCEPTION
-        # * the CircuitBreaker attribute EXPECTED_EXCEPTION
-        if not expected_exception:
-            try:
-                # Introspect our final type, then grab the  value via __dict__ to avoid python Descriptor magic
-                #  in the case where it's a callable function.
-                expected_exception = type(self).__dict__["EXPECTED_EXCEPTION"]
-            except KeyError:
-                expected_exception = CircuitBreaker.EXPECTED_EXCEPTION
-
-        self.is_failure = build_failure_predicate(expected_exception)
-
-        self._fallback_function = fallback_function or self.FALLBACK_FUNCTION
+        self._failure_threshold = failure_threshold if failure_threshold is not None else self.FAILURE_THRESHOLD
+        self._recovery_timeout = recovery_timeout if recovery_timeout is not None else self.RECOVERY_TIMEOUT
+        self._expected_exception = expected_exception if expected_exception is not None else self.EXPECTED_EXCEPTION
         self._name = name
+        self._fallback_function = fallback_function if fallback_function is not None else self.FALLBACK_FUNCTION
+    
+        self._failure_predicate = build_failure_predicate(self._expected_exception)
         self._state = STATE_CLOSED
-        self._opened = monotonic()
+        self._failure_count = 0
+        self._last_failure = None
+        self._opened = 0
 
     def __call__(self, wrapped):
         return self.decorate(wrapped)
