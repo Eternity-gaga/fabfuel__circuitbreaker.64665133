@@ -51,7 +51,6 @@ def build_failure_predicate(expected_exception):
             # not iterable. guess that it's a predicate function
             if not callable(expected_exception) or isclass(expected_exception):
                 raise ValueError("expected_exception does not look like a predicate")
-            failure_predicate = expected_exception
     return failure_predicate
 
 
