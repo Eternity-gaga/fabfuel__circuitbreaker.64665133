@@ -281,7 +281,21 @@ class CircuitBreaker(object):
         return self._fallback_function
 
     def __str__(self, *args, **kwargs):
-        return self._name
+        """Returns a string representation of the circuit breaker's state"""
+        if self.state == STATE_OPEN:
+            return 'Circuit "%s" OPEN until %s (%d failures, %d sec remaining) (last_failure: %r)' % (
+                self.name,
+                self.open_until,
+                self.failure_count,
+                round(self.open_remaining),
+                self.last_failure,
+            )
+        else:
+            return 'Circuit "%s" %s (%d failures)' % (
+                self.name,
+                self.state.upper(),
+                self.failure_count,
+            )
 
 
 class CircuitBreakerError(Exception):
