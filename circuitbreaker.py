@@ -108,7 +108,9 @@ class CircuitBreaker(object):
         return self.decorate(wrapped)
 
     def __enter__(self):
-        return None
+        """Context manager entry point. Raises CircuitBreakerError if circuit is open."""
+        if self.opened:
+            raise CircuitBreakerError(self)
 
     def __exit__(self, exc_type, exc_value, _traceback):
         if exc_type and self.is_failure(exc_type, exc_value):
