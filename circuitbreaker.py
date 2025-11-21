@@ -61,6 +61,66 @@ class CircuitBreaker(object):
     EXPECTED_EXCEPTION = Exception
     FALLBACK_FUNCTION = None
 
+    @property
+    def fallback_function(self):
+        return self._fallback_function
+
+    @property
+    def failure_count(self):
+        return self._failure_count
+
+    @property
+    def state(self):
+        if self._state == STATE_OPEN and self.open_remaining <= 0:
+            return STATE_HALF_OPEN
+        return self._state
+
+    async def call_async(self, func, *args, **kwargs):
+        """
+        Calls the decorated async function and applies the circuit breaker
+        rules on success or failure
+        :param func: Decorated async function
+        """
+        with self:
+            return await func(*args, **kwargs)
+
+    def call_generator(self, func, *args, **kwargs):
+        """
+        Calls the decorated generator function and applies the circuit breaker
+        rules on success or failure
+        :param func: Decorated generator function
+        """
+        with self:
+            for el in func(*args, **kwargs):
+                yield el
+
+    @property
+    def open_remaining(self):
+        """
+        Number of seconds remaining, the circuit breaker stays in OPEN state
+        :return: int
+        """
+        remain = (self._opened + self._recovery_timeout) - monotonic()
+        return ceil(remain) if remain > 0 else floor(remain)
+
+    def __exit__(self, exc_type, exc_value, _traceback):
+        if exc_type and self.is_failure(exc_type, exc_value):
+            # exception was raised and is our concern
+            self._last_failure = exc_value
+            self.__call_failed()
+        else:
+            self.reset()
+        return False  # return False to raise exception if any
+
+    def call(self, func, *args, **kwargs):
+        """
+        Calls the decorated function and applies the circuit breaker
+        rules on success or failure
+        :param func: Decorated function
+        """
+        with self:
+            return func(*args, **kwargs)
+
     def __init__(self,
                  failure_threshold=None,
                  recovery_timeout=None,
@@ -104,21 +164,6 @@ class CircuitBreaker(object):
         self._state = STATE_CLOSED
         self._opened = monotonic()
 
-    def __call__(self, wrapped):
-        return self.decorate(wrapped)
-
-    def __enter__(self):
-        return None
-
-    def __exit__(self, exc_type, exc_value, _traceback):
-        if exc_type and self.is_failure(exc_type, exc_value):
-            # exception was raised and is our concern
-            self._last_failure = exc_value
-            self.__call_failed()
-        else:
-            self.reset()
-        return False  # return False to raise exception if any
-
     def decorate(self, function):
         """
         Applies the circuit breaker to a function
@@ -136,25 +181,49 @@ class CircuitBreaker(object):
 
         return self._decorate_sync(function)
 
-    def _decorate_sync(self, function):
-        @wraps(function)
-        def wrapper(*args, **kwargs):
-            if self.opened:
-                if self.fallback_function:
-                    return self.fallback_function(*args, **kwargs)
-                raise CircuitBreakerError(self)
-            return self.call(function, *args, **kwargs)
+    def __enter__(self):
+        return None
 
-        @wraps(function)
-        def gen_wrapper(*args, **kwargs):
-            if self.opened:
-                if self.fallback_function:
-                    yield from self.fallback_function(*args, **kwargs)
-                    return
-                raise CircuitBreakerError(self)
-            yield from self.call_generator(function, *args, **kwargs)
+    def reset(self):
+        """
+        Close circuit and reset failure count
+        """
+        self._state = STATE_CLOSED
+        self._last_failure = None
+        self._failure_count = 0
 
-        return gen_wrapper if isgeneratorfunction(function) else wrapper
+    def __call__(self, wrapped):
+        return self.decorate(wrapped)
+
+    @property
+    def open_until(self):
+        """
+        The approximate datetime when the circuit breaker will try to recover
+        :return: datetime
+        """
+        return datetime.now(timezone.utc) + timedelta(seconds=self.open_remaining)
+
+    async def call_async_generator(self, func, *args, **kwargs):
+        """
+        Calls the decorated async generator function and applies the circuit breaker
+        rules on success or failure
+        :param func: Decorated async generator function
+        """
+        with self:
+            async for el in func(*args, **kwargs):
+                yield el
+
+    @property
+    def closed(self):
+        return self.state == STATE_CLOSED
+
+    @property
+    def last_failure(self):
+        return self._last_failure
+
+    @property
+    def name(self):
+        return self._name
 
     def _decorate_async(self, function):
         @wraps(function)
@@ -178,51 +247,29 @@ class CircuitBreaker(object):
 
         return gen_awrapper if isasyncgenfunction(function) else awrapper
 
-    def call(self, func, *args, **kwargs):
-        """
-        Calls the decorated function and applies the circuit breaker
-        rules on success or failure
-        :param func: Decorated function
-        """
-        with self:
-            return func(*args, **kwargs)
+    def _decorate_sync(self, function):
+        @wraps(function)
+        def wrapper(*args, **kwargs):
+            if self.opened:
+                if self.fallback_function:
+                    return self.fallback_function(*args, **kwargs)
+                raise CircuitBreakerError(self)
+            return self.call(function, *args, **kwargs)
 
-    def call_generator(self, func, *args, **kwargs):
-        """
-        Calls the decorated generator function and applies the circuit breaker
-        rules on success or failure
-        :param func: Decorated generator function
-        """
-        with self:
-            for el in func(*args, **kwargs):
-                yield el
+        @wraps(function)
+        def gen_wrapper(*args, **kwargs):
+            if self.opened:
+                if self.fallback_function:
+                    yield from self.fallback_function(*args, **kwargs)
+                    return
+                raise CircuitBreakerError(self)
+            yield from self.call_generator(function, *args, **kwargs)
 
-    async def call_async(self, func, *args, **kwargs):
-        """
-        Calls the decorated async function and applies the circuit breaker
-        rules on success or failure
-        :param func: Decorated async function
-        """
-        with self:
-            return await func(*args, **kwargs)
+        return gen_wrapper if isgeneratorfunction(function) else wrapper
 
-    async def call_async_generator(self, func, *args, **kwargs):
-        """
-        Calls the decorated async generator function and applies the circuit breaker
-        rules on success or failure
-        :param func: Decorated async generator function
-        """
-        with self:
-            async for el in func(*args, **kwargs):
-                yield el
-
-    def reset(self):
-        """
-        Close circuit and reset failure count
-        """
-        self._state = STATE_CLOSED
-        self._last_failure = None
-        self._failure_count = 0
+    @property
+    def opened(self):
+        return self.state == STATE_OPEN
 
     def __call_failed(self):
         """
@@ -232,53 +279,6 @@ class CircuitBreaker(object):
         if self._failure_count >= self._failure_threshold:
             self._state = STATE_OPEN
             self._opened = monotonic()
-
-    @property
-    def state(self):
-        if self._state == STATE_OPEN and self.open_remaining <= 0:
-            return STATE_HALF_OPEN
-        return self._state
-
-    @property
-    def open_until(self):
-        """
-        The approximate datetime when the circuit breaker will try to recover
-        :return: datetime
-        """
-        return datetime.now(timezone.utc) + timedelta(seconds=self.open_remaining)
-
-    @property
-    def open_remaining(self):
-        """
-        Number of seconds remaining, the circuit breaker stays in OPEN state
-        :return: int
-        """
-        remain = (self._opened + self._recovery_timeout) - monotonic()
-        return ceil(remain) if remain > 0 else floor(remain)
-
-    @property
-    def failure_count(self):
-        return self._failure_count
-
-    @property
-    def closed(self):
-        return self.state == STATE_CLOSED
-
-    @property
-    def opened(self):
-        return self.state == STATE_OPEN
-
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def last_failure(self):
-        return self._last_failure
-
-    @property
-    def fallback_function(self):
-        return self._fallback_function
 
     def __str__(self, *args, **kwargs):
         return self._name
