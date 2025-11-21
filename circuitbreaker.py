@@ -111,13 +111,7 @@ class CircuitBreaker(object):
         return None
 
     def __exit__(self, exc_type, exc_value, _traceback):
-        if exc_type and self.is_failure(exc_type, exc_value):
-            # exception was raised and is our concern
-            self._last_failure = exc_value
-            self.__call_failed()
-        else:
-            self.reset()
-        return False  # return False to raise exception if any
+        return False
 
     def decorate(self, function):
         """
