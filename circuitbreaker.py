@@ -85,18 +85,6 @@ class CircuitBreaker(object):
         self._failure_threshold = failure_threshold or self.FAILURE_THRESHOLD
         self._recovery_timeout = recovery_timeout or self.RECOVERY_TIMEOUT
 
-        # Build the failure predicate. In order of precedence, prefer the
-        # * the constructor argument
-        # * the subclass attribute EXPECTED_EXCEPTION
-        # * the CircuitBreaker attribute EXPECTED_EXCEPTION
-        if not expected_exception:
-            try:
-                # Introspect our final type, then grab the  value via __dict__ to avoid python Descriptor magic
-                #  in the case where it's a callable function.
-                expected_exception = type(self).__dict__["EXPECTED_EXCEPTION"]
-            except KeyError:
-                expected_exception = CircuitBreaker.EXPECTED_EXCEPTION
-
         self.is_failure = build_failure_predicate(expected_exception)
 
         self._fallback_function = fallback_function or self.FALLBACK_FUNCTION
