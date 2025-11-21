@@ -137,6 +137,7 @@ class CircuitBreaker(object):
         return self._decorate_sync(function)
 
     def _decorate_sync(self, function):
+        """TODO: Implement this function"""
         @wraps(function)
         def wrapper(*args, **kwargs):
             if self.opened:
@@ -149,10 +150,12 @@ class CircuitBreaker(object):
         def gen_wrapper(*args, **kwargs):
             if self.opened:
                 if self.fallback_function:
-                    yield from self.fallback_function(*args, **kwargs)
+                    for el in self.fallback_function(*args, **kwargs):
+                        yield el
                     return
                 raise CircuitBreakerError(self)
-            yield from self.call_generator(function, *args, **kwargs)
+            for el in self.call_generator(function, *args, **kwargs):
+                yield el
 
         return gen_wrapper if isgeneratorfunction(function) else wrapper
 
