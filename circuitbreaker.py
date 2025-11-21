@@ -81,9 +81,7 @@ class CircuitBreaker(object):
            :rtype: Circuitbreaker
         """
         self._last_failure = None
-        self._failure_count = 0
         self._failure_threshold = failure_threshold or self.FAILURE_THRESHOLD
-        self._recovery_timeout = recovery_timeout or self.RECOVERY_TIMEOUT
 
         # Build the failure predicate. In order of precedence, prefer the
         # * the constructor argument
@@ -95,7 +93,7 @@ class CircuitBreaker(object):
                 #  in the case where it's a callable function.
                 expected_exception = type(self).__dict__["EXPECTED_EXCEPTION"]
             except KeyError:
-                expected_exception = CircuitBreaker.EXPECTED_EXCEPTION
+                pass
 
         self.is_failure = build_failure_predicate(expected_exception)
 
