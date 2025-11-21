@@ -131,9 +131,6 @@ class CircuitBreaker(object):
 
         CircuitBreakerMonitor.register(self)
 
-        if iscoroutinefunction(function) or isasyncgenfunction(function):
-            return self._decorate_async(function)
-
         return self._decorate_sync(function)
 
     def _decorate_sync(self, function):
