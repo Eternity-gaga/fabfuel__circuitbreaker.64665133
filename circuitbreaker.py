@@ -321,8 +321,9 @@ class CircuitBreakerMonitor(object):
         return cls.circuit_breakers.values()
 
     @classmethod
-    def get(cls, name: AnyStr) -> CircuitBreaker:
-        return cls.circuit_breakers.get(name)
+    def get(cls, name: AnyStr) ->CircuitBreaker:
+        """TODO: Implement this function"""
+        return cls.circuit_breakers[name]
 
     @classmethod
     def get_open(cls) -> Iterable[CircuitBreaker]:
