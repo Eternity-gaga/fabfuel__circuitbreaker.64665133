@@ -265,8 +265,10 @@ class CircuitBreaker(object):
         return self.state == STATE_CLOSED
 
     @property
+    @property
     def opened(self):
-        return self.state == STATE_OPEN
+        """Return whether the circuit breaker is open or half-open"""
+        return self.state in (STATE_OPEN, STATE_HALF_OPEN)
 
     @property
     def name(self):
