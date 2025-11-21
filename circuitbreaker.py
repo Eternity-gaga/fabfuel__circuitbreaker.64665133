@@ -313,8 +313,9 @@ class CircuitBreakerMonitor(object):
         cls.circuit_breakers[circuit_breaker.name] = circuit_breaker
 
     @classmethod
-    def all_closed(cls) -> bool:
-        return len(list(cls.get_open())) == 0
+    def all_closed(cls) ->bool:
+        """Check if all registered circuit breakers are closed"""
+        return all(cb.closed for cb in cls.get_circuits())
 
     @classmethod
     def get_circuits(cls) -> Iterable[CircuitBreaker]:
