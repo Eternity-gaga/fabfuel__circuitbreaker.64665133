@@ -310,6 +310,7 @@ class CircuitBreakerMonitor(object):
 
     @classmethod
     def register(cls, circuit_breaker):
+        """Register a circuit breaker with the monitor"""
         cls.circuit_breakers[circuit_breaker.name] = circuit_breaker
 
     @classmethod
