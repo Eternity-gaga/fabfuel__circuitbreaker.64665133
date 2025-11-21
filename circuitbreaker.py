@@ -253,8 +253,9 @@ class CircuitBreaker(object):
         Number of seconds remaining, the circuit breaker stays in OPEN state
         :return: int
         """
-        remain = (self._opened + self._recovery_timeout) - monotonic()
-        return ceil(remain) if remain > 0 else floor(remain)
+        elapsed = monotonic() - self._opened
+        remaining = self._recovery_timeout - elapsed
+        return max(0, floor(remaining))
 
     @property
     def failure_count(self):
