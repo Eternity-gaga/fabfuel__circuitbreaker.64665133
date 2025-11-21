@@ -331,7 +331,9 @@ class CircuitBreakerMonitor(object):
                 yield circuit
 
     @classmethod
-    def get_closed(cls) -> Iterable[CircuitBreaker]:
+    @classmethod
+    def get_closed(cls) ->Iterable[CircuitBreaker]:
+        """Returns all closed circuit breakers"""
         for circuit in cls.get_circuits():
             if circuit.closed:
                 yield circuit
