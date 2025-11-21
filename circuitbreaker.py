@@ -257,7 +257,9 @@ class CircuitBreaker(object):
         return ceil(remain) if remain > 0 else floor(remain)
 
     @property
+    @property
     def failure_count(self):
+        """Return the current count of failures since last reset"""
         return self._failure_count
 
     @property
