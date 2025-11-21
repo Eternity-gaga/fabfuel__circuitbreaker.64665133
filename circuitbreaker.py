@@ -277,7 +277,9 @@ class CircuitBreaker(object):
         return self._last_failure
 
     @property
+    @property
     def fallback_function(self):
+        """Return the fallback function for this circuit breaker"""
         return self._fallback_function
 
     def __str__(self, *args, **kwargs):
