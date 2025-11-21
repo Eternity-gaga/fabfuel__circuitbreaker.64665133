@@ -285,6 +285,7 @@ class CircuitBreaker(object):
 
 
 class CircuitBreakerError(Exception):
+
     def __init__(self, circuit_breaker, *args, **kwargs):
         """
         :param circuit_breaker:
@@ -292,17 +293,12 @@ class CircuitBreakerError(Exception):
         :param kwargs:
         :return:
         """
-        super(CircuitBreakerError, self).__init__(*args, **kwargs)
-        self._circuit_breaker = circuit_breaker
+        self.circuit_breaker = circuit_breaker
+        super().__init__(*args, **kwargs)
 
     def __str__(self, *args, **kwargs):
-        return 'Circuit "%s" OPEN until %s (%d failures, %d sec remaining) (last_failure: %r)' % (
-            self._circuit_breaker.name,
-            self._circuit_breaker.open_until,
-            self._circuit_breaker.failure_count,
-            round(self._circuit_breaker.open_remaining),
-            self._circuit_breaker.last_failure,
-        )
+        return f"Circuit '{self.circuit_breaker.name}' is OPEN (failures={self.circuit_breaker.failure_count}, " \
+               f"timeout remaining={self.circuit_breaker.open_remaining}sec)"
 
 
 class CircuitBreakerMonitor(object):
