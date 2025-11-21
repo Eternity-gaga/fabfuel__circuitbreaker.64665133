@@ -325,7 +325,8 @@ class CircuitBreakerMonitor(object):
         return cls.circuit_breakers.get(name)
 
     @classmethod
-    def get_open(cls) -> Iterable[CircuitBreaker]:
+    def get_open(cls) ->Iterable[CircuitBreaker]:
+        """TODO: Implement this function"""
         for circuit in cls.get_circuits():
             if circuit.opened:
                 yield circuit
