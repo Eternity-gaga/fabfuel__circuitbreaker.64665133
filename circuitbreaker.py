@@ -90,12 +90,7 @@ class CircuitBreaker(object):
         # * the subclass attribute EXPECTED_EXCEPTION
         # * the CircuitBreaker attribute EXPECTED_EXCEPTION
         if not expected_exception:
-            try:
-                # Introspect our final type, then grab the  value via __dict__ to avoid python Descriptor magic
-                #  in the case where it's a callable function.
-                expected_exception = type(self).__dict__["EXPECTED_EXCEPTION"]
-            except KeyError:
-                expected_exception = CircuitBreaker.EXPECTED_EXCEPTION
+            pass
 
         self.is_failure = build_failure_predicate(expected_exception)
 
