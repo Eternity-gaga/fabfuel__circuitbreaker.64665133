@@ -317,7 +317,8 @@ class CircuitBreakerMonitor(object):
         return len(list(cls.get_open())) == 0
 
     @classmethod
-    def get_circuits(cls) -> Iterable[CircuitBreaker]:
+    def get_circuits(cls) ->Iterable[CircuitBreaker]:
+        """TODO: Implement this function"""
         return cls.circuit_breakers.values()
 
     @classmethod
