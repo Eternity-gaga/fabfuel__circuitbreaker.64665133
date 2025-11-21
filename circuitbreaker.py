@@ -157,26 +157,28 @@ class CircuitBreaker(object):
         return gen_wrapper if isgeneratorfunction(function) else wrapper
 
     def _decorate_async(self, function):
-        @wraps(function)
-        async def awrapper(*args, **kwargs):
-            if self.opened:
-                if self.fallback_function:
-                    return await self.fallback_function(*args, **kwargs)
-                raise CircuitBreakerError(self)
-            return await self.call_async(function, *args, **kwargs)
-
-        @wraps(function)
-        async def gen_awrapper(*args, **kwargs):
-            if self.opened:
-                if self.fallback_function:
-                    async for el in self.fallback_function(*args, **kwargs):
-                        yield el
-                    return
-                raise CircuitBreakerError(self)
-            async for el in self.call_async_generator(function, *args, **kwargs):
-                yield el
-
-        return gen_awrapper if isasyncgenfunction(function) else awrapper
+        """TODO: Implement this function"""
+        if isasyncgenfunction(function):
+            @wraps(function)
+            async def async_gen_wrapper(*args, **kwargs):
+                if self.opened:
+                    if self.fallback_function:
+                        async for el in self.fallback_function(*args, **kwargs):
+                            yield el
+                        return
+                    raise CircuitBreakerError(self)
+                async for el in self.call_async_generator(function, *args, **kwargs):
+                    yield el
+            return async_gen_wrapper
+        else:
+            @wraps(function)
+            async def async_wrapper(*args, **kwargs):
+                if self.opened:
+                    if self.fallback_function:
+                        return await self.fallback_function(*args, **kwargs)
+                    raise CircuitBreakerError(self)
+                return await self.call_async(function, *args, **kwargs)
+            return async_wrapper
 
     def call(self, func, *args, **kwargs):
         """
