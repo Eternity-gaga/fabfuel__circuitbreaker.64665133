@@ -310,31 +310,33 @@ class CircuitBreakerMonitor(object):
 
     @classmethod
     def register(cls, circuit_breaker):
+        """Register a circuit breaker instance with the monitor"""
         cls.circuit_breakers[circuit_breaker.name] = circuit_breaker
 
     @classmethod
     def all_closed(cls) -> bool:
-        return len(list(cls.get_open())) == 0
+        """Check if all registered circuit breakers are closed"""
+        return all(cb.closed for cb in cls.circuit_breakers.values())
 
     @classmethod
     def get_circuits(cls) -> Iterable[CircuitBreaker]:
-        return cls.circuit_breakers.values()
+        """Get all registered circuit breakers"""
+        return list(cls.circuit_breakers.values())
 
     @classmethod
     def get(cls, name: AnyStr) -> CircuitBreaker:
+        """Get a circuit breaker by name"""
         return cls.circuit_breakers.get(name)
 
     @classmethod
     def get_open(cls) -> Iterable[CircuitBreaker]:
-        for circuit in cls.get_circuits():
-            if circuit.opened:
-                yield circuit
+        """Get all open circuit breakers"""
+        return [cb for cb in cls.circuit_breakers.values() if cb.opened]
 
     @classmethod
     def get_closed(cls) -> Iterable[CircuitBreaker]:
-        for circuit in cls.get_circuits():
-            if circuit.closed:
-                yield circuit
+        """Get all closed circuit breakers"""
+        return [cb for cb in cls.circuit_breakers.values() if cb.closed]
 
 
 def circuit(failure_threshold=None,
