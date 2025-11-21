@@ -16,7 +16,11 @@ def in_exception_list(*exc_types):
     """Build a predicate function that checks if an exception is a subtype from a list"""
 
     def matches_types(thrown_type, _):
-        return issubclass(thrown_type, exc_types)
+        """TODO: Implement this function"""
+        for exc_type in exc_types:
+            if issubclass(thrown_type, exc_type):
+                return True
+        return False
 
     return matches_types
 
