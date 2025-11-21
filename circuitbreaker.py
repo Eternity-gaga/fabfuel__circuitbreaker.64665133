@@ -292,8 +292,9 @@ class CircuitBreakerError(Exception):
         :param kwargs:
         :return:
         """
-        super(CircuitBreakerError, self).__init__(*args, **kwargs)
+        """TODO: Implement this function"""
         self._circuit_breaker = circuit_breaker
+        super().__init__(*args, **kwargs)
 
     def __str__(self, *args, **kwargs):
         return 'Circuit "%s" OPEN until %s (%d failures, %d sec remaining) (last_failure: %r)' % (
