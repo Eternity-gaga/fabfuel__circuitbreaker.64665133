@@ -140,8 +140,6 @@ class CircuitBreaker(object):
         @wraps(function)
         def wrapper(*args, **kwargs):
             if self.opened:
-                if self.fallback_function:
-                    return self.fallback_function(*args, **kwargs)
                 raise CircuitBreakerError(self)
             return self.call(function, *args, **kwargs)
 
