@@ -221,8 +221,8 @@ class CircuitBreaker(object):
         Close circuit and reset failure count
         """
         self._state = STATE_CLOSED
-        self._last_failure = None
         self._failure_count = 0
+        self._last_failure = None
 
     def __call_failed(self):
         """
