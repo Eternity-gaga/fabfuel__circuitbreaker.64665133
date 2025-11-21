@@ -159,10 +159,6 @@ class CircuitBreaker(object):
     def _decorate_async(self, function):
         @wraps(function)
         async def awrapper(*args, **kwargs):
-            if self.opened:
-                if self.fallback_function:
-                    return await self.fallback_function(*args, **kwargs)
-                raise CircuitBreakerError(self)
             return await self.call_async(function, *args, **kwargs)
 
         @wraps(function)
