@@ -14,11 +14,10 @@ STATE_HALF_OPEN = 'half_open'
 
 def in_exception_list(*exc_types):
     """Build a predicate function that checks if an exception is a subtype from a list"""
-
-    def matches_types(thrown_type, _):
-        return issubclass(thrown_type, exc_types)
-
-    return matches_types
+    return lambda exc_type, exc_value: any(
+        issubclass(exc_type, exc) 
+        for exc in exc_types
+    )
 
 
 def build_failure_predicate(expected_exception):
