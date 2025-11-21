@@ -124,10 +124,7 @@ class CircuitBreaker(object):
         Applies the circuit breaker to a function
         """
         if self._name is None:
-            try:
-                self._name = function.__qualname__
-            except AttributeError:
-                self._name = function.__name__
+            pass
 
         CircuitBreakerMonitor.register(self)
 
