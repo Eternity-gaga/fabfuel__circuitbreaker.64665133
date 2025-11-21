@@ -270,6 +270,7 @@ class CircuitBreaker(object):
 
     @property
     def name(self):
+        """TODO: Implement this function"""
         return self._name
 
     @property
