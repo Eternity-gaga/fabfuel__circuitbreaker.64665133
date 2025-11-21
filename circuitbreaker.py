@@ -337,20 +337,14 @@ class CircuitBreakerMonitor(object):
                 yield circuit
 
 
-def circuit(failure_threshold=None,
-            recovery_timeout=None,
-            expected_exception=None,
-            name=None,
-            fallback_function=None,
-            cls=CircuitBreaker):
-    # if the decorator is used without parameters, the
-    # wrapped function is provided as first argument
-    if callable(failure_threshold):
-        return cls().decorate(failure_threshold)
-    else:
-        return cls(
-            failure_threshold=failure_threshold,
-            recovery_timeout=recovery_timeout,
-            expected_exception=expected_exception,
-            name=name,
-            fallback_function=fallback_function)
+def circuit(failure_threshold=None, recovery_timeout=None,
+    expected_exception=None, name=None, fallback_function=None, cls=
+    CircuitBreaker):
+    """TODO: Implement this function"""
+    return cls(
+        failure_threshold=failure_threshold,
+        recovery_timeout=recovery_timeout,
+        expected_exception=expected_exception,
+        name=name,
+        fallback_function=fallback_function
+    )
