@@ -123,18 +123,15 @@ class CircuitBreaker(object):
         """
         Applies the circuit breaker to a function
         """
-        if self._name is None:
-            try:
-                self._name = function.__qualname__
-            except AttributeError:
-                self._name = function.__name__
-
-        CircuitBreakerMonitor.register(self)
-
         if iscoroutinefunction(function) or isasyncgenfunction(function):
-            return self._decorate_async(function)
-
-        return self._decorate_sync(function)
+            decorated = self._decorate_async(function)
+        else:
+            decorated = self._decorate_sync(function)
+    
+        if self._name:
+            CircuitBreakerMonitor.register(self)
+    
+        return decorated
 
     def _decorate_sync(self, function):
         @wraps(function)
