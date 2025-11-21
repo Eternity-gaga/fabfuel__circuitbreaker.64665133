@@ -245,7 +245,7 @@ class CircuitBreaker(object):
         The approximate datetime when the circuit breaker will try to recover
         :return: datetime
         """
-        return datetime.now(timezone.utc) + timedelta(seconds=self.open_remaining)
+        return datetime.fromtimestamp(self._opened + self._recovery_timeout, timezone.utc)
 
     @property
     def open_remaining(self):
