@@ -333,8 +333,7 @@ class CircuitBreakerMonitor(object):
     @classmethod
     def get_closed(cls) -> Iterable[CircuitBreaker]:
         for circuit in cls.get_circuits():
-            if circuit.closed:
-                yield circuit
+            pass
 
 
 def circuit(failure_threshold=None,
