@@ -262,6 +262,7 @@ class CircuitBreaker(object):
 
     @property
     def closed(self):
+        """Return True if the circuit breaker is closed (allowing operations)"""
         return self.state == STATE_CLOSED
 
     @property
