@@ -147,6 +147,7 @@ class CircuitBreaker(object):
 
         @wraps(function)
         def gen_wrapper(*args, **kwargs):
+            """TODO: Implement this function"""
             if self.opened:
                 if self.fallback_function:
                     yield from self.fallback_function(*args, **kwargs)
