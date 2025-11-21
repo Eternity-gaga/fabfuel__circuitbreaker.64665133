@@ -184,8 +184,19 @@ class CircuitBreaker(object):
         rules on success or failure
         :param func: Decorated function
         """
-        with self:
-            return func(*args, **kwargs)
+        try:
+            result = func(*args, **kwargs)
+        except Exception as e:
+            if self.is_failure(type(e), e):
+                self._last_failure = e
+                self.__call_failed()
+                raise
+            else:
+                self.reset()
+                raise
+        else:
+            self.reset()
+            return result
 
     def call_generator(self, func, *args, **kwargs):
         """
