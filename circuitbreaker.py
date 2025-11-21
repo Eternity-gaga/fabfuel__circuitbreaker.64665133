@@ -194,8 +194,7 @@ class CircuitBreaker(object):
         :param func: Decorated generator function
         """
         with self:
-            for el in func(*args, **kwargs):
-                yield el
+            yield from func(*args, **kwargs)
 
     async def call_async(self, func, *args, **kwargs):
         """
