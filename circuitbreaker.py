@@ -105,7 +105,18 @@ class CircuitBreaker(object):
         self._opened = monotonic()
 
     def __call__(self, wrapped):
-        return self.decorate(wrapped)
+        """Decorates a function with the circuit breaker functionality"""
+        if self._name is None:
+            try:
+                self._name = wrapped.__qualname__
+            except AttributeError:
+                self._name = wrapped.__name__
+
+        CircuitBreakerMonitor.register(self)
+
+        if iscoroutinefunction(wrapped) or isasyncgenfunction(wrapped):
+            return self._decorate_async(wrapped)
+        return self._decorate_sync(wrapped)
 
     def __enter__(self):
         return None
