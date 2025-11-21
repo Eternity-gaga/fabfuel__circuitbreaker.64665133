@@ -274,6 +274,7 @@ class CircuitBreaker(object):
 
     @property
     def last_failure(self):
+        """Returns the last exception that caused the circuit breaker to trip"""
         return self._last_failure
 
     @property
