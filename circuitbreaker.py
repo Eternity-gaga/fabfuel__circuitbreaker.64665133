@@ -55,7 +55,7 @@ def build_failure_predicate(expected_exception):
     return failure_predicate
 
 
-class CircuitBreaker(object):
+class CircuitBreaker():
     FAILURE_THRESHOLD = 5
     RECOVERY_TIMEOUT = 30
     EXPECTED_EXCEPTION = Exception
