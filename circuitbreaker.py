@@ -148,9 +148,6 @@ class CircuitBreaker(object):
         @wraps(function)
         def gen_wrapper(*args, **kwargs):
             if self.opened:
-                if self.fallback_function:
-                    yield from self.fallback_function(*args, **kwargs)
-                    return
                 raise CircuitBreakerError(self)
             yield from self.call_generator(function, *args, **kwargs)
 
